@@ -1,0 +1,49 @@
+services:
+    app:
+        build:
+            context: docker/app
+        volumes:
+            - ./:/var/www/storage.local
+            - ./docker/app/local.ini:/usr/local/etc/php/conf.d/local.ini
+        ports:
+            - '9000:9000'
+            - '3002:3002'
+        networks:
+            - app-network
+
+
+    nginx:
+        build:
+            context: ./docker/nginx
+        volumes:
+            - ./:/var/www/storage.local
+            - ./docker/nginx/default.conf:/etc/nginx/nginx.conf
+            - ./docker/nginx/sites-available:/etc/nginx/sites-available
+            - ./docker/nginx/log:/var/log/nginx
+        ports:
+            - "80:80"
+        networks:
+            - app-network
+
+    db_auth:
+        container_name: db_auth
+        ports:
+            -  "5432:5432"
+        environment:
+            - POSTGRES_PASSWORD=root
+            - POSTGRES_USER=admin
+            - POSTGRES_DB=postgres
+        image: postgres:18.3
+        volumes:
+            - db_data:/var/lib/postgresql/data
+        networks:
+            - app-network
+
+
+
+volumes:
+    db_data:
+
+networks:
+    app-network:
+        driver: bridge
